@@ -118,6 +118,17 @@ Activate XToys vibration when the R&D Lockbox is unlocked. Automatically stops w
 
 [![Import Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Ferostek%2Fha-xtoys%2Frefs%2Fheads%2Fmaster%2Fblueprints%2Fautomation%2Fxtoys%2Frnd_lockbox_reward.yaml)
 
+## Dashboard Samples
+
+Ready-to-use dashboard YAML — copy into your Raw Configuration Editor:
+
+| Dashboard | Description | YAML |
+|-----------|-------------|------|
+| **XToys Control Panel** | Full control with gauges, sliders, quick action buttons, activity history | [`dashboards/xtoys_control_panel.yaml`](dashboards/xtoys_control_panel.yaml) |
+| **XToys + R&D Combined** | Combined view with XToys controls, DTT training data, and Lockbox status | [`dashboards/xtoys_rnd_combined.yaml`](dashboards/xtoys_rnd_combined.yaml) |
+
+**How to import:** Settings > Dashboards > Add Dashboard > three dots > Raw configuration editor > paste YAML > Save
+
 ## Combining with Research and Desire
 
 This integration pairs perfectly with the [Research and Desire HA integration](https://github.com/erostek/ha-research-and-desire). Example automations:

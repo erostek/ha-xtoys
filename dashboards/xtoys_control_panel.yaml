@@ -1,0 +1,158 @@
+###############################################################################
+# XToys Control Panel Dashboard
+#
+# Full control panel for XToys devices with sliders, status, and activity.
+#
+# How to use:
+# 1. Go to Settings > Dashboards > Add Dashboard
+# 2. Give it a name (e.g. "XToys") and select "Start with empty dashboard"
+# 3. Click the three dots (top right) > "Raw configuration editor"
+# 4. Paste this entire YAML and save
+#
+# Note: Entity IDs may differ — adjust to match your setup.
+# Find your entity IDs at Settings > Devices > XToys
+###############################################################################
+
+views:
+  - title: XToys Control
+    icon: mdi:gamepad-variant
+    cards:
+      # --- Connection Status ---
+      - type: conditional
+        conditions:
+          - condition: state
+            entity: sensor.xtoys_connection_status
+            state: "Connected"
+        card:
+          type: markdown
+          content: |
+            ## XToys Connected
+
+      - type: conditional
+        conditions:
+          - condition: state
+            entity: sensor.xtoys_connection_status
+            state: "Disconnected"
+        card:
+          type: markdown
+          content: |
+            ## XToys Disconnected
+            Add a Custom WebSocket Toy in XToys with URL:
+            `ws://YOUR_HA_IP:8095/ws`
+
+      - type: entity
+        entity: sensor.xtoys_connection_status
+        name: Connection
+        icon: mdi:wifi
+
+      # --- Vibrator Control ---
+      - type: vertical-stack
+        cards:
+          - type: markdown
+            content: "### Vibrator Control"
+          - type: horizontal-stack
+            cards:
+              - type: gauge
+                entity: sensor.xtoys_vibrator_amplitude
+                name: Amplitude
+                min: 0
+                max: 100
+                severity:
+                  green: 0
+                  yellow: 60
+                  red: 80
+                needle: true
+              - type: gauge
+                entity: sensor.xtoys_vibrator_frequency
+                name: Frequency
+                min: 0
+                max: 100
+                needle: true
+          - type: entities
+            entities:
+              - entity: number.xtoys_vibration_intensity
+                name: Intensity
+              - entity: number.xtoys_vibration_frequency
+                name: Frequency
+
+      # --- Stroker Control ---
+      - type: vertical-stack
+        cards:
+          - type: markdown
+            content: "### Stroker Control"
+          - type: gauge
+            entity: sensor.xtoys_stroker_position
+            name: Position
+            min: 0
+            max: 100
+            needle: true
+          - type: entities
+            entities:
+              - entity: number.xtoys_stroke_position
+                name: Position
+
+      # --- Suction Control ---
+      - type: vertical-stack
+        cards:
+          - type: markdown
+            content: "### Suction Control"
+          - type: horizontal-stack
+            cards:
+              - type: entity
+                entity: sensor.xtoys_suction_speed
+                name: Speed
+              - type: entity
+                entity: sensor.xtoys_suction_state
+                name: State
+          - type: entities
+            entities:
+              - entity: number.xtoys_suction_control
+                name: Suction Speed
+
+      # --- Quick Actions ---
+      - type: markdown
+        content: "### Quick Actions"
+      - type: horizontal-stack
+        cards:
+          - type: button
+            name: Stop All
+            icon: mdi:stop
+            tap_action:
+              action: call-service
+              service: xtoys.stop
+            hold_action:
+              action: none
+          - type: button
+            name: Low Vibrate
+            icon: mdi:vibrate
+            tap_action:
+              action: call-service
+              service: xtoys.set_intensity
+              data:
+                intensity: 25
+          - type: button
+            name: Medium Vibrate
+            icon: mdi:vibrate
+            tap_action:
+              action: call-service
+              service: xtoys.set_intensity
+              data:
+                intensity: 50
+          - type: button
+            name: High Vibrate
+            icon: mdi:vibrate
+            tap_action:
+              action: call-service
+              service: xtoys.set_intensity
+              data:
+                intensity: 100
+
+      # --- Activity Log ---
+      - type: history-graph
+        title: Activity History
+        hours_to_show: 24
+        entities:
+          - entity: sensor.xtoys_vibrator_amplitude
+            name: Vibration
+          - entity: sensor.xtoys_stroker_position
+            name: Stroke

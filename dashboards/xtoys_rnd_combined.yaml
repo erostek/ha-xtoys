@@ -1,0 +1,146 @@
+###############################################################################
+# XToys + Research and Desire Combined Dashboard
+#
+# Control panel combining XToys device control with R&D training data.
+# Requires both integrations installed.
+#
+# How to use:
+# 1. Go to Settings > Dashboards > Add Dashboard
+# 2. Give it a name (e.g. "Play") and select "Start with empty dashboard"
+# 3. Click the three dots (top right) > "Raw configuration editor"
+# 4. Paste this entire YAML and save
+###############################################################################
+
+views:
+  - title: Play
+    icon: mdi:heart
+    cards:
+      # --- XToys Device Control ---
+      - type: vertical-stack
+        cards:
+          - type: markdown
+            content: "## XToys Device Control"
+          - type: entity
+            entity: sensor.xtoys_connection_status
+            name: XToys Connection
+          - type: horizontal-stack
+            cards:
+              - type: gauge
+                entity: sensor.xtoys_vibrator_amplitude
+                name: Vibration
+                min: 0
+                max: 100
+                severity:
+                  green: 0
+                  yellow: 60
+                  red: 80
+                needle: true
+              - type: gauge
+                entity: sensor.xtoys_stroker_position
+                name: Stroke
+                min: 0
+                max: 100
+                needle: true
+          - type: entities
+            entities:
+              - entity: number.xtoys_vibration_intensity
+                name: Vibration Intensity
+              - entity: number.xtoys_stroke_position
+                name: Stroke Position
+              - entity: number.xtoys_suction_control
+                name: Suction
+          - type: horizontal-stack
+            cards:
+              - type: button
+                name: Stop All
+                icon: mdi:stop
+                tap_action:
+                  action: call-service
+                  service: xtoys.stop
+              - type: button
+                name: Reward (75%)
+                icon: mdi:gift
+                tap_action:
+                  action: call-service
+                  service: xtoys.set_intensity
+                  data:
+                    intensity: 75
+              - type: button
+                name: Punishment
+                icon: mdi:flash
+                tap_action:
+                  action: call-service
+                  service: xtoys.set_intensity
+                  data:
+                    intensity: 100
+
+      # --- DTT Training Status ---
+      - type: vertical-stack
+        cards:
+          - type: markdown
+            content: "## DTT Training"
+          - type: horizontal-stack
+            cards:
+              - type: entity
+                entity: sensor.deepthroat_trainer_latest_session_status
+                name: Status
+              - type: entity
+                entity: sensor.deepthroat_trainer_latest_session_grade
+                name: Grade
+              - type: entity
+                entity: sensor.deepthroat_trainer_latest_session_points
+                name: Points
+          - type: gauge
+            entity: sensor.deepthroat_trainer_latest_session_grade
+            name: Session Grade
+            min: 0
+            max: 100
+            severity:
+              green: 80
+              yellow: 60
+              red: 0
+            needle: true
+          - type: horizontal-stack
+            cards:
+              - type: entity
+                entity: sensor.deepthroat_trainer_active_template
+                name: Template
+              - type: entity
+                entity: sensor.deepthroat_trainer_segment_pass_rate
+                name: Pass Rate
+
+      # --- Lockbox Status ---
+      - type: vertical-stack
+        cards:
+          - type: markdown
+            content: "## Lockbox"
+          - type: horizontal-stack
+            cards:
+              - type: entity
+                entity: sensor.lockbox_lock_status
+                name: Status
+                icon: mdi:lock
+              - type: entity
+                entity: sensor.lockbox_active_lock
+                name: Active Lock
+              - type: entity
+                entity: sensor.lockbox_lock_duration
+                name: Duration
+          - type: entities
+            entities:
+              - entity: sensor.lockbox_deepthroat_enabled
+                name: DTT Integration
+              - entity: sensor.lockbox_dtt_time_reduction
+                name: Time Reduction
+              - entity: sensor.lockbox_shame_enabled
+                name: Shame Mode
+
+      # --- Activity Timeline ---
+      - type: history-graph
+        title: Activity Timeline
+        hours_to_show: 24
+        entities:
+          - entity: sensor.xtoys_vibrator_amplitude
+            name: XToys Vibration
+          - entity: sensor.deepthroat_trainer_latest_session_grade
+            name: DTT Grade
