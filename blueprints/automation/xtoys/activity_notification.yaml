@@ -1,0 +1,52 @@
+blueprint:
+  name: "XToys: Activity Start/Stop Notification"
+  description: >
+    Send a notification when XToys device activity starts (amplitude goes
+    above 0) or stops (returns to 0).
+  domain: automation
+  input:
+    amplitude_entity:
+      name: Vibrator Amplitude Sensor
+      description: The XToys "Vibrator Amplitude" sensor
+      selector:
+        entity:
+          filter:
+            - integration: xtoys
+              domain: sensor
+    notify_service:
+      name: Notification Service
+      default: notify.notify
+      selector:
+        text:
+
+trigger:
+  - trigger: state
+    entity_id: !input amplitude_entity
+
+condition:
+  - condition: template
+    value_template: >
+      {{ trigger.from_state.state not in ['unavailable', 'unknown']
+         and trigger.to_state.state not in ['unavailable', 'unknown'] }}
+
+action:
+  - variables:
+      old_val: "{{ trigger.from_state.state | int(0) }}"
+      new_val: "{{ trigger.to_state.state | int(0) }}"
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ old_val == 0 and new_val > 0 }}"
+        sequence:
+          - action: !input notify_service
+            data:
+              title: "XToys Active"
+              message: "Device activity started at {{ new_val }}% intensity."
+      - conditions:
+          - condition: template
+            value_template: "{{ old_val > 0 and new_val == 0 }}"
+        sequence:
+          - action: !input notify_service
+            data:
+              title: "XToys Stopped"
+              message: "Device activity has stopped."

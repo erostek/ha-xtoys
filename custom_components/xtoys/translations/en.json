@@ -1,0 +1,48 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "XToys WebSocket Server",
+        "description": "Configure the WebSocket server port. After setup, add your Home Assistant as a 'Custom WebSocket Toy' in XToys with the URL: ws://YOUR_HA_IP:{ws_port}/ws",
+        "data": {
+          "ws_port": "WebSocket Port"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "XToys is already configured on this port."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "connected": { "name": "Connection Status" },
+      "vibrator_frequency": { "name": "Vibrator Frequency" },
+      "vibrator_amplitude": { "name": "Vibrator Amplitude" },
+      "stroker_position": { "name": "Stroker Position" },
+      "suction_speed": { "name": "Suction Speed" },
+      "suction_state": { "name": "Suction State" }
+    },
+    "number": {
+      "vibration_intensity": { "name": "Vibration Intensity" },
+      "vibration_frequency": { "name": "Vibration Frequency" },
+      "stroke_position": { "name": "Stroke Position" },
+      "suction_control": { "name": "Suction Control" }
+    },
+    "event": {
+      "command_received": {
+        "name": "Command Received",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "vibrator": "Vibrator",
+              "stroker": "Stroker",
+              "suction": "Suction",
+              "connected": "Connected",
+              "disconnected": "Disconnected"
+            }
+          }
+        }
+      }
+    }
+  }
+}

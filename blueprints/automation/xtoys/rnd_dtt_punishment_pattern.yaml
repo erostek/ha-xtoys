@@ -1,0 +1,68 @@
+blueprint:
+  name: "XToys + R&D: DTT Session Punishment Pattern"
+  description: >
+    When a DTT session is failed, activate a pulsing punishment pattern
+    on XToys. Configurable intensity and number of pulses.
+    Requires both the XToys and Research and Desire integrations.
+  domain: automation
+  input:
+    session_event_entity:
+      name: DTT Session Event
+      description: The R&D "Session Completed" event entity
+      selector:
+        entity:
+          filter:
+            - integration: research_and_desire
+              domain: event
+    max_intensity:
+      name: Max Pulse Intensity (%)
+      default: 100
+      selector:
+        number:
+          min: 20
+          max: 100
+          step: 10
+          unit_of_measurement: "%"
+    pulse_count:
+      name: Number of Pulses
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 20
+          step: 1
+    notify_service:
+      name: Notification Service (optional)
+      default: ""
+      selector:
+        text:
+
+trigger:
+  - trigger: state
+    entity_id: !input session_event_entity
+    attribute: event_type
+    to: "session_failed"
+
+action:
+  - variables:
+      notify_svc: !input notify_service
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ notify_svc != '' }}"
+        sequence:
+          - action: "{{ notify_svc }}"
+            data:
+              title: "Training Failed!"
+              message: "Session failed. Punishment activated."
+  - repeat:
+      count: !input pulse_count
+      sequence:
+        - action: xtoys.set_intensity
+          data:
+            intensity: !input max_intensity
+        - delay:
+            seconds: 2
+        - action: xtoys.stop
+        - delay:
+            seconds: 1

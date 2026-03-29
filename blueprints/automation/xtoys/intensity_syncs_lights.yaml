@@ -1,0 +1,49 @@
+blueprint:
+  name: "XToys: Sync Vibration to Light Brightness"
+  description: >
+    Map the XToys vibration amplitude to a light's brightness in real-time.
+    When vibration intensity changes, the light brightness follows.
+  domain: automation
+  input:
+    amplitude_entity:
+      name: Vibrator Amplitude Sensor
+      description: The XToys "Vibrator Amplitude" sensor
+      selector:
+        entity:
+          filter:
+            - integration: xtoys
+              domain: sensor
+    target_light:
+      name: Target Light
+      description: The light to sync brightness with
+      selector:
+        entity:
+          filter:
+            - domain: light
+
+trigger:
+  - trigger: state
+    entity_id: !input amplitude_entity
+
+condition:
+  - condition: template
+    value_template: "{{ trigger.to_state.state not in ['unavailable', 'unknown'] }}"
+
+action:
+  - variables:
+      intensity: "{{ trigger.to_state.state | int(0) }}"
+      brightness: "{{ (intensity * 2.55) | int }}"
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ intensity > 0 }}"
+        sequence:
+          - action: light.turn_on
+            target:
+              entity_id: !input target_light
+            data:
+              brightness: "{{ brightness }}"
+    default:
+      - action: light.turn_off
+        target:
+          entity_id: !input target_light

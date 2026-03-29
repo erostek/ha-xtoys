@@ -1,0 +1,83 @@
+vibrate:
+  name: Vibrate
+  description: Send vibration command to XToys device
+  fields:
+    frequency:
+      name: Frequency
+      description: Vibration frequency (0-100)
+      required: false
+      default: 50
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+    amplitude:
+      name: Amplitude
+      description: Vibration amplitude/intensity (0-100)
+      required: false
+      default: 50
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+
+stroke:
+  name: Stroke
+  description: Send stroke/position command to XToys device
+  fields:
+    position:
+      name: Position
+      description: Target position (0-100)
+      required: false
+      default: 50
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+    duration:
+      name: Duration
+      description: Movement duration in milliseconds
+      required: false
+      default: 500
+      selector:
+        number:
+          min: 100
+          max: 5000
+          step: 100
+          unit_of_measurement: ms
+
+suction:
+  name: Suction
+  description: Send suction command (0-45 air out, 46-55 idle, 56-100 air in)
+  fields:
+    speed:
+      name: Speed
+      description: Suction speed (0-100)
+      required: false
+      default: 50
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+
+stop:
+  name: Stop
+  description: Stop all XToys devices
+
+set_intensity:
+  name: Set Intensity
+  description: Quick set vibration intensity (0-100)
+  fields:
+    intensity:
+      name: Intensity
+      description: Vibration intensity (0-100)
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1

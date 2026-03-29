@@ -1,0 +1,64 @@
+blueprint:
+  name: "XToys + R&D: DTT Session Reward Vibration"
+  description: >
+    When a Research and Desire DTT session is passed, activate XToys
+    vibration as a reward. Configurable intensity and duration.
+    Requires both the XToys and Research and Desire integrations.
+  domain: automation
+  input:
+    session_event_entity:
+      name: DTT Session Event
+      description: The R&D "Session Completed" event entity
+      selector:
+        entity:
+          filter:
+            - integration: research_and_desire
+              domain: event
+    reward_intensity:
+      name: Reward Intensity (%)
+      default: 75
+      selector:
+        number:
+          min: 10
+          max: 100
+          step: 5
+          unit_of_measurement: "%"
+    reward_duration:
+      name: Reward Duration (seconds)
+      default: 30
+      selector:
+        number:
+          min: 5
+          max: 300
+          step: 5
+          unit_of_measurement: s
+    notify_service:
+      name: Notification Service (optional)
+      default: ""
+      selector:
+        text:
+
+trigger:
+  - trigger: state
+    entity_id: !input session_event_entity
+    attribute: event_type
+    to: "session_passed"
+
+action:
+  - variables:
+      notify_svc: !input notify_service
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ notify_svc != '' }}"
+        sequence:
+          - action: "{{ notify_svc }}"
+            data:
+              title: "Training Reward!"
+              message: "Session passed! Enjoy your reward."
+  - action: xtoys.set_intensity
+    data:
+      intensity: !input reward_intensity
+  - delay:
+      seconds: !input reward_duration
+  - action: xtoys.stop
